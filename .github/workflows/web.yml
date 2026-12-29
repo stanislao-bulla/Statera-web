@@ -1,0 +1,24 @@
+name: Web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -oq "$z" -d tmp; fi; done
+          mv "$(dirname "$(find tmp -name index.html | head -1)")" site
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v5
